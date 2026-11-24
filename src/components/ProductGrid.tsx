@@ -48,6 +48,11 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     );
   }
 
+const selectedBrandObj = brands.find(
+    (b: any) => String(b.id || b.name) === String(selectedBrandFilter)
+  );
+  const selectedBrandName = String(selectedBrandObj?.name || '').trim().toLowerCase();
+
   const filteredProducts = products.filter((product: any) => {
     const matchesCategory =
       !activeCategory ||
@@ -56,11 +61,17 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
       product.category === activeCategory ||
       (product.category && activeCategory && product.category.trim() === activeCategory.trim());
 
+    const prodBrandId = product.brand_id != null ? String(product.brand_id).trim() : '';
+    const prodBrandName = String(product.brand_name || product.brand || '').trim().toLowerCase();
+    const filterVal = String(selectedBrandFilter || '').trim();
+    const filterValLower = filterVal.toLowerCase();
+
     const matchesBrand =
       !selectedBrandFilter ||
-      product.brand_id === selectedBrandFilter ||
-      product.brand === selectedBrandFilter ||
-      product.brand_name === selectedBrandFilter;
+      (prodBrandId && prodBrandId === filterVal) ||
+      (selectedBrandObj?.id != null && prodBrandId === String(selectedBrandObj.id).trim()) ||
+      (prodBrandName && selectedBrandName && prodBrandName === selectedBrandName) ||
+      (prodBrandName && prodBrandName === filterValLower);
 
     const matchesSearch =
       !searchQuery ||
@@ -71,14 +82,8 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
     return matchesCategory && matchesBrand && matchesSearch;
   });
-
-  const firstHalf = filteredProducts.slice(0, 4);
+const firstHalf = filteredProducts.slice(0, 4);
   const secondHalf = filteredProducts.slice(4);
-
-  const selectedBrandObj = brands.find(
-    (b: any) => String(b.id || b.name) === String(selectedBrandFilter)
-  );
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
