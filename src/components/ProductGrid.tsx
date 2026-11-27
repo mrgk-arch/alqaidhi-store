@@ -54,13 +54,14 @@ const selectedBrandObj = brands.find(
   const selectedBrandName = String(selectedBrandObj?.name || '').trim().toLowerCase();
 
   const filteredProducts = products.filter((product: any) => {
+  const normProdCat = String(product.category || '').trim().replace(/^ال/, '');
+    const normActiveCat = String(activeCategory || '').trim().replace(/^ال/, '');
     const matchesCategory =
       !activeCategory ||
       activeCategory === 'all' ||
       activeCategory === 'الكل' ||
       product.category === activeCategory ||
-      (product.category && activeCategory && product.category.trim() === activeCategory.trim());
-
+      (normProdCat && normActiveCat && normProdCat === normActiveCat);
     const prodBrandId = product.brand_id != null ? String(product.brand_id).trim() : '';
     const prodBrandName = String(product.brand_name || product.brand || '').trim().toLowerCase();
     const filterVal = String(selectedBrandFilter || '').trim();
