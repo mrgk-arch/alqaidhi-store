@@ -39,7 +39,7 @@ export default function CheckoutModal({
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string }>({});
-const [paymentMethod, setPaymentMethod] = useState<'cod' | 'bank'>('cod');
+const [paymentMethod, setPaymentMethod] = useState<'cod' | 'bank'>('bank');
 const [receiptUrl, setReceiptUrl] = useState('');
 const [couponCode, setCouponCode] = useState('');
 const [discount, setDiscount] = useState(0); // نسبة الخصم بالـ %
@@ -124,7 +124,7 @@ const finalTotal = totalPrice - discountAmount + shipping;
     }
     lines.push(`🚚 الشحن: *${shipping === 0 ? 'مجاني' : `${shipping} ر.س`}*`);
     lines.push(`🌟 الإجمالي النهائي: *${finalTotal} ر.س*`);
-    lines.push(`💳 *طريقة الدفع:* ${paymentMethod === 'bank' ? 'تحويل بنكي' : 'الدفع عند الاستلام'}`);
+    lines.push(`💳 *طريقة الدفع*: تحويل بنكي`);
     if (paymentMethod === 'bank' && receiptUrl) {
       lines.push(`📄 *رابط صورة الإيصال:* ${receiptUrl}`);
     }
@@ -242,32 +242,17 @@ const finalTotal = totalPrice - discountAmount + shipping;
         <div className="space-y-3 pt-2">
           <label className="block text-sm font-medium text-slate-200">اختر طريقة الدفع</label>
           <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setPaymentMethod('cod')}
-              className={`p-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-all ${
-                paymentMethod === 'cod'
-                  ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                  : 'bg-slate-800/40 border-slate-700 text-slate-400 hover:bg-slate-800'
-              }`}
-            >
-              الدفع عند الاستلام
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentMethod('bank')}
-              className={`p-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-all ${
-                paymentMethod === 'bank'
-                  ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                  : 'bg-slate-800/40 border-slate-700 text-slate-400 hover:bg-slate-800'
-              }`}
-            >
-              التحويل البنكي
-            </button>
-          </div>
+         <button
+                    type="button"
+                    onClick={() => setPaymentMethod('bank')}
+                    className="p-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-all bg-amber-500/20 border-amber-400 text-amber-200"
+                  >
+                    التحويل البنكي
+                  </button>
+                </div>   
 
           {/* تفاصيل الحساب ومربع رفع الإيصال عند اختيار التحويل البنكي */}
-          {paymentMethod === 'bank' && (
+          {true && (
             <div className="p-4 bg-slate-900/60 rounded-xl border border-amber-500/20 space-y-3 animate-fadeIn">
             <div className="text-xs text-slate-300 space-y-2">
   <p className="font-bold text-amber-300">الرجاء التحويل على أحد الحسابات التالية:</p>
