@@ -242,7 +242,6 @@ html.day-mode .snap-start .rounded-xl {
   border-color: #EAE3D5 !important;
 }
 
-/* وضوح كامل للنصوص الرئيسية والأسعار والعناوين داخل الكروت والأقسام */
 html.day-mode h1,
 html.day-mode h2,
 html.day-mode h3,
@@ -277,7 +276,14 @@ html.day-mode [class*="text-amber-200"] {
   color: #7C530B !important;
 }
 
-/* الحفاظ على وضوح النص داخل الأزرار الذهبية/الملونة */
+/* تنسيق أوضح وأرتب لكتابة البنرات والفيديوهات الفاخرة في الوضع النهاري */
+html.day-mode .snap-start h3,
+html.day-mode .snap-start h4,
+html.day-mode .snap-start p,
+html.day-mode .snap-start span {
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.85) !important;
+}
+
 html.day-mode button[class*="bg-amber-"],
 html.day-mode button[class*="bg-gold-"],
 html.day-mode a[class*="bg-amber-"],
