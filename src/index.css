@@ -199,16 +199,11 @@
 }
 
 /* =========================================================
-   الوضع النهاري الهادئ والراقي (Day Mode)
-   الوضع الليلي يبقى كما هو بدون html.day-mode
+   الوضع النهاري الهادئ والنظيف (Day Mode فقط)
    ========================================================= */
 html.day-mode,
 html.day-mode body,
-html.day-mode .min-h-screen {
-  background-color: #F7F3EB !important;
-  color: #1C1917 !important;
-}
-
+html.day-mode .min-h-screen,
 html.day-mode [class*="bg-ink-900"],
 html.day-mode [class*="bg-slate-950"] {
   background-color: #F7F3EB !important;
@@ -220,30 +215,34 @@ html.day-mode .glass-card-light,
 html.day-mode .luxury-card,
 html.day-mode [class*="bg-slate-900"],
 html.day-mode [class*="bg-slate-800"],
+html.day-mode [class*="bg-slate-700"],
 html.day-mode [class*="bg-neutral-900"],
 html.day-mode [class*="bg-neutral-800"],
 html.day-mode [class*="bg-zinc-900"],
-html.day-mode [class*="bg-zinc-800"] {
-  background-color: #FFFFFF !important;
-  color: #1C1917 !important;
-  border-color: #EAE4D7 !important;
-  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05) !important;
-}
-
+html.day-mode [class*="bg-zinc-800"],
+html.day-mode [class*="bg-gray-900"],
+html.day-mode [class*="bg-gray-800"],
 html.day-mode [class*="bg-black"] {
   background-color: #FFFFFF !important;
   color: #1C1917 !important;
+  border-color: #ECE6D8 !important;
+  box-shadow: 0 2px 12px rgba(28, 25, 23, 0.04) !important;
 }
 
 html.day-mode [class*="text-slate-100"],
 html.day-mode [class*="text-slate-200"],
 html.day-mode [class*="text-slate-300"],
+html.day-mode [class*="text-gray-100"],
+html.day-mode [class*="text-gray-200"],
+html.day-mode [class*="text-gray-300"],
 html.day-mode [class*="text-white"] {
   color: #1C1917 !important;
 }
 
 html.day-mode [class*="text-slate-400"],
-html.day-mode [class*="text-slate-500"] {
+html.day-mode [class*="text-slate-500"],
+html.day-mode [class*="text-gray-400"],
+html.day-mode [class*="text-gray-500"] {
   color: #57534E !important;
 }
 
@@ -251,17 +250,17 @@ html.day-mode [class*="text-gold-400"],
 html.day-mode [class*="text-gold-300"],
 html.day-mode [class*="text-amber-400"],
 html.day-mode [class*="text-amber-300"] {
-  color: #9A6B16 !important;
+  color: #8C6214 !important;
 }
 
 html.day-mode .gold-text {
-  background: linear-gradient(135deg, #8F6212 0%, #B8860B 50%, #7C530B 100%) !important;
+  background: linear-gradient(135deg, #8C6214 0%, #B8860B 50%, #6E4B0D 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
 }
 
 html.day-mode .luxury-border {
-  border-color: #E6DFD1 !important;
-  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05) !important;
+  border-color: #ECE6D8 !important;
+  box-shadow: 0 2px 12px rgba(28, 25, 23, 0.04) !important;
 }
