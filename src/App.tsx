@@ -22,6 +22,7 @@ import { CustomerProfileModal } from './components/CustomerProfileModal';
 import { ProductDetails } from './components/ProductDetails';
 import InstallPWA from './components/InstallPWA';
 import { SplashScreen } from './components/SplashScreen';
+
 type NavigationView = 'home' | 'categories' | 'offers' | 'cart' | 'account';
 
 export default function App() {
@@ -35,11 +36,12 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastData[]>([]);
   const toastIdRef = useRef(0);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(true);
   const [banners, setBanners] = useState<Banner[]>([]);
   const [brands, setBrands] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [featuredShowcases, setFeaturedShowcases] = useState<any[]>([]);
+
   const fetchBanners = useCallback(async () => {
     const { data, error } = await supabase.from('banners').select('*');
     if (data && !error) {
@@ -61,40 +63,42 @@ const [showSplash, setShowSplash] = useState(true);
     }
   }, []);
 
- const fetchFeaturedShowcase = useCallback(async () => {
-  const { data, error } = await supabase
-    .from('featured_video_showcase')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const fetchFeaturedShowcase = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('featured_video_showcase')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (data && !error) {
+      setFeaturedShowcases(data);
+    }
+  }, []);
 
-  if (data && !error) {
-    setFeaturedShowcases(data);
-  }
-}, []);
-
-useEffect(() => {
+  useEffect(() => {
     fetchCategories();
     fetchBanners();
     fetchBrands();
     fetchFeaturedShowcase();
 
-    // فحص الزائر الجديد هنا داخل نفس الـ useEffect الأساسية
-    const hasVisited = localStorage.getItem('has_visited_store');
-    if (!hasVisited && !user) {
-      setAuthOpen(true);
-      localStorage.setItem('has_visited_store', 'true');
+    // تطبيق المظهر المحفوظ مسبقاً (الافتراضي ليلي، والنهاري عند اختياره)
+    const savedTheme = localStorage.getItem('store_theme');
+    if (savedTheme === 'light') {
+      document.documentElement.classList.add('day-mode');
+    } else {
+      document.documentElement.classList.remove('day-mode');
     }
 
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUser(user);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
 
     return () => subscription.unsubscribe();
-  }, [fetchCategories, fetchBanners, fetchBrands, user]);
+  }, [fetchCategories, fetchBanners, fetchBrands, fetchFeaturedShowcase]);
 
   const { products, loading, refetch: refetchProducts } = useProducts();
   const videos = useVideos();
@@ -109,14 +113,17 @@ useEffect(() => {
     totalItems,
     totalPrice,
   } = useCart();
-// دالة تحويل وعرض السعر بالعملة المختارة بناءً على سعر الصرف من لوحة التحكم مباشرة
+
+  // دالة تحويل وعرض السعر بالعملة المختارة بناءً على سعر الصرف من لوحة التحكم مباشرة
   const formatPrice = (priceInSAR: number | string) => {
-    const numericPrice = typeof priceInSAR === 'string' ? parseFloat(priceInSAR) || 0 : priceInSAR;
+    const numericPrice =
+      typeof priceInSAR === 'string' ? parseFloat(priceInSAR) || 0 : priceInSAR;
     const currency = (window as any).currentCurrency || 'SAR';
-    
-    // سحب سعر الصرف ديناميكياً من لوحة التحكم (settings) فوراً
-    const rate = Number(settings?.exchange_rate) || Number((window as any).storeExchangeRate) || 410;
-    
+    const rate =
+      Number((settings as any)?.exchange_rate) ||
+      Number((window as any).storeExchangeRate) ||
+      410;
+
     if (currency === 'YER') {
       const convertedPrice = Math.round(numericPrice * rate);
       return `${convertedPrice.toLocaleString()} ر.ي`;
@@ -124,15 +131,19 @@ useEffect(() => {
     return `${numericPrice} ر.س`;
   };
 
-// استخدام حالة محلية لتحديث واجهة الأسعار فوراً عند اختيار العملة
   const [, setForceUpdate] = useState({});
   useEffect(() => {
     const handleCurrencyChange = () => {
-      setForceUpdate({}); // إعادة رندر سريعة ونظيفة للأسعار بدون تداخل
+      setForceUpdate({});
     };
     window.addEventListener('currencyChange0', handleCurrencyChange);
-    return () => window.removeEventListener('currencyChange0', handleCurrencyChange);
+    window.addEventListener('currencyChanged', handleCurrencyChange);
+    return () => {
+      window.removeEventListener('currencyChange0', handleCurrencyChange);
+      window.removeEventListener('currencyChanged', handleCurrencyChange);
+    };
   }, []);
+
   useEffect(() => {
     if ((settings as any)?.exchange_rate) {
       const dbRate = Number((settings as any).exchange_rate);
@@ -141,6 +152,7 @@ useEffect(() => {
       setForceUpdate({});
     }
   }, [settings]);
+
   const handleBannerClick = (banner: Banner) => {
     const bannerData = banner as any;
     if (bannerData && bannerData.product_id) {
@@ -186,12 +198,12 @@ useEffect(() => {
     } else if (view === 'cart') {
       setCartOpen(true);
     } else if (view === 'account') {
-      setAuthOpen(true);
+      setActiveNav('account');
     }
   };
 
   const handleAdminClick = () => {
-    const password = prompt('أدخل كلمة المرور للوصول إلى لوحة التحكم');
+    const password = prompt('أدخل كلمة المرور للوصول إلى لوحة التحكم:');
     if (password === '0000') {
       setAdminOpen(true);
     } else if (password !== null) {
@@ -199,7 +211,7 @@ useEffect(() => {
     }
   };
 
-  const whatsappNumber = settings?.whatsapp_number || '967779392061';
+  const whatsappNumber = (settings as any)?.whatsapp_number || '967779392061';
 
   if (selectedProduct) {
     return (
@@ -223,60 +235,63 @@ useEffect(() => {
         {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
 
         <TopBar
-  cartCount={totalItems}
-  onCartClick={() => setCartOpen(true)}
-  onSearch={(query) => setSearchQuery(query)}
-  onAdminClick={handleAdminClick}
-  products={products}
-  onAccountClick={() => {
-    if (!user) {
-      setAuthOpen(true);
-    } else {
-      setActiveNav('account');
-    }
-  }}
-/>
+          cartCount={totalItems}
+          onCartClick={() => setCartOpen(true)}
+          onSearch={(query) => setSearchQuery(query)}
+          onAdminClick={handleAdminClick}
+          products={products}
+          onAccountClick={() => {
+            setActiveNav('account');
+          }}
+        />
 
-   <HeroCarousel 
-  settings={settings}
-  banners={banners.filter((b) => b.position === 'hero')}
-  onBannerClick={handleBannerClick}
-/>
- {/* قسم الفيديوهات التفاعلية الفاخرة - شريط أفقي */}
-{featuredShowcases.length > 0 && (
-  <div className="py-4">
-    <h2 className="text-xl font-bold text-gold-400 px-4 mb-3">الأكثر مبيعاً</h2>
-    <div className="flex gap-4 overflow-x-auto px-4 pb-4 scrollbar-hide snap-x">
-      {featuredShowcases.map((item) => (
-        <div key={item.id} className="min-w-[280px] max-w-[300px] flex-shrink-0 snap-start">
-       <FeaturedVideoShowcase
-  videoUrl={item.video_url}
-  title={item.title}
-  price={item.price}
-  productImage={item.product_image}
-  rating={item.rating || 5.0}
-  reviewsCount={item.reviews_count || 128}
-  onAddToCart={() =>
-    handleAddToCart({
-      id: item.id,
-      name: item.title,
-      price: parseFloat(item.price) || 178,
-      imageUrl: item.product_image,
-      category: 'عطور'
-    } as any)
-  }
-  onProductClick={() => {
-    const matchedProduct = products.find(p => p.name.includes(item.title));
-    if (matchedProduct) setSelectedProduct(matchedProduct);
-  }}
-/>   
-        </div>
-      ))}
-    </div>
-  </div>
-)}  
-{/* فيديوهات ترويجية أولى تحت البنر الرئيسي */}
-<VideoSection videos={videos} />
+        <HeroCarousel
+          settings={settings}
+          banners={banners.filter((b) => b.position === 'hero')}
+          onBannerClick={handleBannerClick}
+        />
+
+        {/* قسم الفيديوهات التفاعلية الفاخرة - شريط أفقي */}
+        {featuredShowcases.length > 0 && (
+          <div className="py-4">
+            <h2 className="text-xl font-bold text-gold-400 px-4 mb-3">الأكثر مبيعاً</h2>
+            <div className="flex gap-4 overflow-x-auto px-4 pb-4 scrollbar-hide snap-x">
+              {featuredShowcases.map((item) => (
+                <div
+                  key={item.id}
+                  className="min-w-[280px] max-w-[300px] flex-shrink-0 snap-start"
+                >
+                  <FeaturedVideoShowcase
+                    videoUrl={item.video_url}
+                    title={item.title}
+                    price={item.price}
+                    productImage={item.product_image}
+                    rating={item.rating || 5.0}
+                    reviewsCount={item.reviews_count || 128}
+                    onAddToCart={() => {
+                      handleAddToCart({
+                        id: item.id,
+                        name: item.title,
+                        price: parseFloat(item.price) || 178,
+                        imageUrl: item.product_image,
+                        category: 'عطور',
+                      } as any);
+                    }}
+                    onProductClick={() => {
+                      const matchedProduct = products.find((p) =>
+                        p.name.includes(item.title)
+                      );
+                      if (matchedProduct) setSelectedProduct(matchedProduct);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* فيديوهات ترويجية أولى تحت البنر الرئيسي */}
+        <VideoSection videos={videos} />
         <FeaturesBar />
 
         <div id="categories-section">
@@ -306,7 +321,6 @@ useEffect(() => {
         </div>
 
         <VideoSection videos={videos} />
-
         <Footer settings={settings} />
 
         <CartDrawer
@@ -345,24 +359,24 @@ useEffect(() => {
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
-<CustomerProfileModal
-  isOpen={activeNav === 'account' && Boolean(user)}
-  onClose={() => setActiveNav('home')}
-  user={user}
-/>
+      <CustomerProfileModal
+        isOpen={activeNav === 'account'}
+        onClose={() => setActiveNav('home')}
+        user={user}
+        onOpenAuth={() => setAuthOpen(true)}
+        whatsappNumber={whatsappNumber}
+      />
 
-<AuthModal
-  isOpen={authOpen || (activeNav === 'account' && !user)}
-  onClose={() => {
-    setAuthOpen(false);
-    if (activeNav === 'account') setActiveNav('home');
-  }}
-  onSuccess={() => {
-    setAuthOpen(false);
-    setActiveNav('account'); // الانتقال المباشر لصفحة الحساب
-    showToast('تم تسجيل الدخول بنجاح!');
-  }}
-/>
+      <AuthModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={() => {
+          setAuthOpen(false);
+          setActiveNav('account');
+          showToast('تم تسجيل الدخول بنجاح!');
+        }}
+      />
+
       <InstallPWA />
     </div>
   );

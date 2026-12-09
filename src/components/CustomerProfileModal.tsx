@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   ShoppingBag,
@@ -11,6 +11,8 @@ import {
   ChevronLeft,
   ShieldCheck,
   LogIn,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
@@ -30,10 +32,26 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
   whatsappNumber = '967779392061',
 }) => {
   const [activeTab, setActiveTab] = useState<'menu' | 'orders' | 'notifications' | 'address'>('menu');
+
   const [currency, setCurrency] = useState<'SAR' | 'YER'>(() => {
     const saved = (window as any).currentCurrency || localStorage.getItem('store_currency');
     return saved === 'YER' ? 'YER' : 'SAR';
   });
+
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    return localStorage.getItem('store_theme') === 'light' ? 'light' : 'dark';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.add('day-mode');
+    } else {
+      root.classList.remove('day-mode');
+    }
+    localStorage.setItem('store_theme', theme);
+    window.dispatchEvent(new Event('themeChanged'));
+  }, [theme]);
 
   if (!isOpen) return null;
 
@@ -43,6 +61,10 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
     (window as any).currentCurrency = nextCurrency;
     localStorage.setItem('store_currency', nextCurrency);
     window.dispatchEvent(new Event('currencyChanged'));
+  };
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const handleSupportClick = () => {
@@ -67,7 +89,6 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
       dir="rtl"
     >
       <div className="relative w-full max-w-lg h-[86vh] sm:h-[82vh] rounded-t-3xl sm:rounded-3xl bg-[#F7F3EB] text-stone-800 shadow-2xl border border-stone-200/80 overflow-hidden flex flex-col">
-        {/* الشريط العلوي الهادئ */}
         <div className="px-5 py-4 bg-white/80 border-b border-stone-200/70 flex items-center justify-between">
           <div className="flex items-center gap-2">
             {activeTab !== 'menu' && (
@@ -75,7 +96,7 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                 type="button"
                 onClick={() => setActiveTab('menu')}
                 className="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 transition"
-                aria-label="رجوع للقائمة"
+                aria-label="رجوع"
               >
                 <ChevronLeft className="w-5 h-5 rotate-180" />
               </button>
@@ -98,11 +119,9 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
           </button>
         </div>
 
-        {/* المحتوى الرئيسي */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {activeTab === 'menu' && (
-            <>
-              {/* بطاقة الزائر / الحساب */}
+            <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-white border border-stone-200/70 shadow-2xs flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-12 h-12 rounded-full bg-[#EFE9DC] text-stone-700 flex items-center justify-center shrink-0">
@@ -134,12 +153,11 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                 )}
               </div>
 
-              {/* شبكة الخدمات الرئيسية بنفس أسلوب البطاقات الهادئة */}
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setActiveTab('orders')}
-                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center gap-3 text-right transition"
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 flex items-center gap-3 text-right transition"
                 >
                   <ShoppingBag className="w-5 h-5 text-stone-700 shrink-0" />
                   <span className="font-bold text-xs sm:text-sm text-stone-800">معاملاتي</span>
@@ -148,7 +166,7 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('notifications')}
-                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center gap-3 text-right transition"
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 flex items-center gap-3 text-right transition"
                 >
                   <Bell className="w-5 h-5 text-stone-700 shrink-0" />
                   <span className="font-bold text-xs sm:text-sm text-stone-800">الإشعارات</span>
@@ -157,7 +175,7 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={handleSupportClick}
-                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center gap-3 text-right transition"
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 flex items-center gap-3 text-right transition"
                 >
                   <Headphones className="w-5 h-5 text-stone-700 shrink-0" />
                   <span className="font-bold text-xs sm:text-sm text-stone-800">الدعم والمساعدة</span>
@@ -166,25 +184,40 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={handleToggleCurrency}
-                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center justify-between gap-2 text-right transition"
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 flex items-center justify-between gap-2 text-right transition"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <ArrowLeftRight className="w-5 h-5 text-amber-700 shrink-0" />
-                    <span className="font-bold text-xs sm:text-sm text-stone-800 truncate">
-                      العملة
-                    </span>
+                    <span className="font-bold text-xs sm:text-sm text-stone-800 truncate">العملة</span>
                   </div>
                   <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#F7F3EB] text-stone-700 border border-stone-200 shrink-0">
                     {currency === 'SAR' ? 'ر.س' : 'ر.ي'}
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleTheme}
+                  className="col-span-2 p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 flex items-center justify-between gap-2 text-right transition"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {theme === 'light' ? (
+                      <Sun className="w-5 h-5 text-amber-600 shrink-0" />
+                    ) : (
+                      <Moon className="w-5 h-5 text-stone-700 shrink-0" />
+                    )}
+                    <span className="font-bold text-xs sm:text-sm text-stone-800 truncate">المظهر</span>
+                  </div>
+                  <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-[#F7F3EB] text-stone-700 border border-stone-200 shrink-0">
+                    {theme === 'light' ? 'نهاري (هادئ)' : 'ليلي (الأساسي)'}
+                  </span>
+                </button>
               </div>
 
-              {/* بطاقة العنوان */}
               <button
                 type="button"
                 onClick={() => setActiveTab('address')}
-                className="w-full p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 shadow-2xs flex items-center justify-between gap-3 text-right transition"
+                className="w-full p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 flex items-center justify-between gap-3 text-right transition"
               >
                 <div className="flex items-center gap-3">
                   <MapPin className="w-5 h-5 text-stone-700 shrink-0" />
@@ -197,7 +230,7 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                 </div>
                 <ChevronLeft className="w-4 h-4 text-stone-400 shrink-0" />
               </button>
-            </>
+            </div>
           )}
 
           {activeTab === 'orders' && (
@@ -232,7 +265,6 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
           )}
         </div>
 
-        {/* الفوتر السفلي */}
         <div className="px-5 py-3.5 bg-white/80 border-t border-stone-200/70 flex items-center justify-between">
           <span className="text-[11px] text-stone-500 font-medium">متجر القيضي</span>
 

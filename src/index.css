@@ -188,3 +188,31 @@
 .animate-splash-scale {
   animation: splashScale 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+/* تفعيل الوضع النهاري الهادئ على كامل المتجر عند اختيار الزبون */
+html.day-mode body,
+html.day-mode .bg-ink-900,
+html.day-mode .bg-slate-900,
+html.day-mode .bg-slate-950 {
+  background-color: #F7F3EB !important;
+  color: #1c1917 !important;
+}
+
+html.day-mode .glass-card,
+html.day-mode [class*="bg-slate-900"],
+html.day-mode [class*="bg-slate-800"] {
+  background-color: #FFFFFF !important;
+  color: #1c1917 !important;
+  border-color: #e7e5e4 !important;
+}
+
+html.day-mode [class*="text-slate-100"],
+html.day-mode [class*="text-slate-200"],
+html.day-mode [class*="text-slate-300"],
+html.day-mode [class*="text-white"] {
+  color: #1c1917 !important;
+}
+
+html.day-mode [class*="text-slate-400"],
+html.day-mode [class*="text-slate-500"] {
+  color: #57534e !important;
+}
