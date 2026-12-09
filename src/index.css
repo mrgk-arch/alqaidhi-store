@@ -200,6 +200,7 @@
 
 /* =========================================================
    الوضع النهاري الهادئ والنظيف (Day Mode فقط)
+   الوضع الليلي يبقى كما هو تماماً
    ========================================================= */
 html.day-mode,
 html.day-mode body,
@@ -224,9 +225,23 @@ html.day-mode [class*="bg-gray-900"],
 html.day-mode [class*="bg-gray-800"],
 html.day-mode [class*="bg-black"] {
   background-color: #FFFFFF !important;
+  background-image: none !important;
   color: #1C1917 !important;
   border-color: #ECE6D8 !important;
   box-shadow: 0 2px 12px rgba(28, 25, 23, 0.04) !important;
+}
+
+/* كروت المزايا والفيديوهات والمنتجات في النهار */
+html.day-mode #products-section > div > div > div,
+html.day-mode #products-section .rounded-2xl,
+html.day-mode #products-section .rounded-xl,
+html.day-mode .snap-start > div,
+html.day-mode .snap-start .rounded-2xl,
+html.day-mode .snap-start .rounded-xl {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #1C1917 !important;
+  border-color: #ECE6D8 !important;
 }
 
 html.day-mode [class*="text-slate-100"],
