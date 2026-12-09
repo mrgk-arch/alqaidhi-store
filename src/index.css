@@ -91,7 +91,6 @@
   }
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -109,7 +108,6 @@
   background: #D4AF37;
 }
 
-/* Hide scrollbar for horizontal scroll areas */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -119,7 +117,6 @@
   scrollbar-width: none;
 }
 
-/* Leaflet map styles */
 .leaflet-container {
   background: #1A1A1A !important;
   border-radius: 12px;
@@ -139,7 +136,6 @@
   background: #1A1A1A !important;
 }
 
-/* Premium shimmer effect */
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-100%);
@@ -163,7 +159,6 @@
   animation: shimmer-sweep 3s ease-in-out infinite;
 }
 
-/* Premium card hover glow */
 .card-hover-glow {
   position: relative;
 }
@@ -184,7 +179,6 @@
   opacity: 1;
 }
 
-/* Splash Screen Animations */
 @keyframes splashScale {
   0% {
     opacity: 0;
@@ -204,33 +198,70 @@
   animation: splashScale 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* الوضع النهاري الهادئ عند اختيار الزبون */
+/* =========================================================
+   الوضع النهاري الهادئ والراقي (Day Mode)
+   الوضع الليلي يبقى كما هو بدون html.day-mode
+   ========================================================= */
+html.day-mode,
 html.day-mode body,
-html.day-mode .bg-ink-900,
-html.day-mode .bg-slate-900,
-html.day-mode .bg-slate-950 {
+html.day-mode .min-h-screen {
   background-color: #F7F3EB !important;
-  color: #1c1917 !important;
+  color: #1C1917 !important;
+}
+
+html.day-mode [class*="bg-ink-900"],
+html.day-mode [class*="bg-slate-950"] {
+  background-color: #F7F3EB !important;
+  color: #1C1917 !important;
 }
 
 html.day-mode .glass-card,
 html.day-mode .glass-card-light,
 html.day-mode .luxury-card,
 html.day-mode [class*="bg-slate-900"],
-html.day-mode [class*="bg-slate-800"] {
+html.day-mode [class*="bg-slate-800"],
+html.day-mode [class*="bg-neutral-900"],
+html.day-mode [class*="bg-neutral-800"],
+html.day-mode [class*="bg-zinc-900"],
+html.day-mode [class*="bg-zinc-800"] {
   background-color: #FFFFFF !important;
-  color: #1c1917 !important;
-  border-color: #e7e5e4 !important;
+  color: #1C1917 !important;
+  border-color: #EAE4D7 !important;
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05) !important;
+}
+
+html.day-mode [class*="bg-black"] {
+  background-color: #FFFFFF !important;
+  color: #1C1917 !important;
 }
 
 html.day-mode [class*="text-slate-100"],
 html.day-mode [class*="text-slate-200"],
 html.day-mode [class*="text-slate-300"],
 html.day-mode [class*="text-white"] {
-  color: #1c1917 !important;
+  color: #1C1917 !important;
 }
 
 html.day-mode [class*="text-slate-400"],
 html.day-mode [class*="text-slate-500"] {
-  color: #57534e !important;
+  color: #57534E !important;
+}
+
+html.day-mode [class*="text-gold-400"],
+html.day-mode [class*="text-gold-300"],
+html.day-mode [class*="text-amber-400"],
+html.day-mode [class*="text-amber-300"] {
+  color: #9A6B16 !important;
+}
+
+html.day-mode .gold-text {
+  background: linear-gradient(135deg, #8F6212 0%, #B8860B 50%, #7C530B 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html.day-mode .luxury-border {
+  border-color: #E6DFD1 !important;
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05) !important;
 }
