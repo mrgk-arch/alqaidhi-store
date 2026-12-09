@@ -1,124 +1,260 @@
 import React, { useState } from 'react';
-import { X, ShoppingBag, Bell, MapPin, User, LogOut, Trash2, ChevronRight, ShieldCheck } from 'lucide-react';
+import {
+  X,
+  ShoppingBag,
+  Bell,
+  MapPin,
+  User,
+  LogOut,
+  Headphones,
+  ArrowLeftRight,
+  ChevronLeft,
+  ShieldCheck,
+  LogIn,
+} from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
 interface CustomerProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: any;
+  onOpenAuth?: () => void;
+  whatsappNumber?: string;
 }
 
-export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({ isOpen, onClose, user }) => {
-  const [activeTab, setActiveTab] = useState<'orders' | 'notifications' | 'address' | 'settings'>('orders');
+export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
+  isOpen,
+  onClose,
+  user,
+  onOpenAuth,
+  whatsappNumber = '967779392061',
+}) => {
+  const [activeTab, setActiveTab] = useState<'menu' | 'orders' | 'notifications' | 'address'>('menu');
+  const [currency, setCurrency] = useState<'SAR' | 'YER'>(() => {
+    const saved = (window as any).currentCurrency || localStorage.getItem('store_currency');
+    return saved === 'YER' ? 'YER' : 'SAR';
+  });
 
-  if (!isOpen || !user) return null;
+  if (!isOpen) return null;
+
+  const handleToggleCurrency = () => {
+    const nextCurrency: 'SAR' | 'YER' = currency === 'SAR' ? 'YER' : 'SAR';
+    setCurrency(nextCurrency);
+    (window as any).currentCurrency = nextCurrency;
+    localStorage.setItem('store_currency', nextCurrency);
+    window.dispatchEvent(new Event('currencyChanged'));
+  };
+
+  const handleSupportClick = () => {
+    const cleanPhone = String(whatsappNumber || '967779392061').replace(/[^\d]/g, '');
+    const msg = encodeURIComponent('مرحباً متجر القيضي، أحتاج مساعدة بخصوص الطلب أو التحويل البنكي.');
+    window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank', 'noopener,noreferrer');
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     onClose();
   };
 
+  const displayName = user ? user?.user_metadata?.full_name || 'عميلنا المميز' : 'زائر';
+  const displaySub = user
+    ? user?.email || 'حساب نشط'
+    : 'تصفح واطلب بحرية، أو سجّل الدخول لإدارة حسابك';
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-2xl h-[85vh] rounded-3xl bg-slate-900/95 border border-amber-500/20 shadow-2xl overflow-hidden flex flex-col text-right text-slate-100">
-        
-        {/* الهيدر الفاخر */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 font-bold flex items-center justify-center text-lg shadow-md">
-              {user?.email?.[0]?.toUpperCase() || 'U'}
-            </div>
-            <div>
-              <h2 className="font-bold text-base text-slate-100">{user?.user_metadata?.full_name || 'عميلنا المميز'}</h2>
-              <p className="text-xs text-slate-400">{user?.email}</p>
-            </div>
+    <div
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45 backdrop-blur-xs"
+      dir="rtl"
+    >
+      <div className="relative w-full max-w-lg h-[86vh] sm:h-[82vh] rounded-t-3xl sm:rounded-3xl bg-[#F7F3EB] text-stone-800 shadow-2xl border border-stone-200/80 overflow-hidden flex flex-col">
+        {/* الشريط العلوي الهادئ */}
+        <div className="px-5 py-4 bg-white/80 border-b border-stone-200/70 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {activeTab !== 'menu' && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('menu')}
+                className="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 transition"
+                aria-label="رجوع للقائمة"
+              >
+                <ChevronLeft className="w-5 h-5 rotate-180" />
+              </button>
+            )}
+            <h2 className="font-extrabold text-base text-stone-900">
+              {activeTab === 'menu' && 'حسابي'}
+              {activeTab === 'orders' && 'معاملاتي'}
+              {activeTab === 'notifications' && 'الإشعارات'}
+              {activeTab === 'address' && 'العناوين'}
+            </h2>
           </div>
-          <button onClick={onClose} className="p-2 rounded-full bg-slate-800/80 hover:bg-slate-800 text-slate-400 hover:text-white transition">
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 transition"
+            aria-label="إغلاق"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* الشريط العلوي للتبويبات */}
-        <div className="flex border-b border-slate-800 bg-slate-950/20 px-4 overflow-x-auto scrollbar-none">
-          {[
-            { id: 'orders', label: 'طلباتي', icon: ShoppingBag },
-            { id: 'notifications', label: 'الإشعارات', icon: Bell },
-            { id: 'address', label: 'العناوين', icon: MapPin },
-            { id: 'settings', label: 'الإعدادات', icon: User },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-5 py-3.5 text-xs font-semibold border-b-2 transition whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'border-amber-500 text-amber-400 bg-amber-500/5'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* المحتوى الرئيسي */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          {activeTab === 'menu' && (
+            <>
+              {/* بطاقة الزائر / الحساب */}
+              <div className="p-4 rounded-2xl bg-white border border-stone-200/70 shadow-2xs flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-full bg-[#EFE9DC] text-stone-700 flex items-center justify-center shrink-0">
+                    <User className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-extrabold text-sm text-stone-900 truncate">{displayName}</p>
+                    <p className="text-xs text-stone-500 mt-0.5 truncate">{displaySub}</p>
+                  </div>
+                </div>
 
-        {/* محتوى الصفحة */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                {!user && onOpenAuth ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAuth();
+                    }}
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 text-xs font-bold transition"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>دخول</span>
+                  </button>
+                ) : (
+                  <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200/70">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    نشط
+                  </span>
+                )}
+              </div>
+
+              {/* شبكة الخدمات الرئيسية بنفس أسلوب البطاقات الهادئة */}
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('orders')}
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center gap-3 text-right transition"
+                >
+                  <ShoppingBag className="w-5 h-5 text-stone-700 shrink-0" />
+                  <span className="font-bold text-xs sm:text-sm text-stone-800">معاملاتي</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('notifications')}
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center gap-3 text-right transition"
+                >
+                  <Bell className="w-5 h-5 text-stone-700 shrink-0" />
+                  <span className="font-bold text-xs sm:text-sm text-stone-800">الإشعارات</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSupportClick}
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center gap-3 text-right transition"
+                >
+                  <Headphones className="w-5 h-5 text-stone-700 shrink-0" />
+                  <span className="font-bold text-xs sm:text-sm text-stone-800">الدعم والمساعدة</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleCurrency}
+                  className="p-4 rounded-2xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-stone-200/70 shadow-2xs flex items-center justify-between gap-2 text-right transition"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ArrowLeftRight className="w-5 h-5 text-amber-700 shrink-0" />
+                    <span className="font-bold text-xs sm:text-sm text-stone-800 truncate">
+                      العملة
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#F7F3EB] text-stone-700 border border-stone-200 shrink-0">
+                    {currency === 'SAR' ? 'ر.س' : 'ر.ي'}
+                  </span>
+                </button>
+              </div>
+
+              {/* بطاقة العنوان */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('address')}
+                className="w-full p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/70 shadow-2xs flex items-center justify-between gap-3 text-right transition"
+              >
+                <div className="flex items-center gap-3">
+                  <MapPin className="w-5 h-5 text-stone-700 shrink-0" />
+                  <div>
+                    <p className="font-bold text-xs sm:text-sm text-stone-800">موقع المتجر والعنوان</p>
+                    <p className="text-[11px] text-stone-500 mt-0.5">
+                      مأرب، المجمع، شارع صنعاء بجوار النقل الجماعي
+                    </p>
+                  </div>
+                </div>
+                <ChevronLeft className="w-4 h-4 text-stone-400 shrink-0" />
+              </button>
+            </>
+          )}
+
           {activeTab === 'orders' && (
-            <div className="text-center py-12 text-slate-400">
-              <ShoppingBag className="w-12 h-12 mx-auto mb-3 opacity-30 text-amber-400" />
-              <p className="text-sm font-medium">لا توجد طلبات سابقة حتى الآن</p>
-              <p className="text-xs text-slate-500 mt-1">ابدأ التسوق واستمتع بعروضنا الحصرية</p>
+            <div className="p-8 rounded-2xl bg-white border border-stone-200/70 text-center space-y-2">
+              <ShoppingBag className="w-10 h-10 mx-auto text-stone-400" />
+              <p className="text-sm font-bold text-stone-800">إتمام الطلب يتم مباشرة عبر الواتساب</p>
+              <p className="text-xs text-stone-500 leading-relaxed">
+                أضف منتجاتك إلى السلة أو استخدم «اشترِ الآن» ثم أرسل تفاصيل الطلب مع إشعار التحويل البنكي بكل سهولة.
+              </p>
             </div>
           )}
 
           {activeTab === 'notifications' && (
-            <div className="text-center py-12 text-slate-400">
-              <Bell className="w-12 h-12 mx-auto mb-3 opacity-30 text-amber-400" />
-              <p className="text-sm font-medium">لا توجد إشعارات جديدة</p>
+            <div className="p-8 rounded-2xl bg-white border border-stone-200/70 text-center space-y-2">
+              <Bell className="w-10 h-10 mx-auto text-stone-400" />
+              <p className="text-sm font-bold text-stone-800">لا توجد إشعارات جديدة حالياً</p>
+              <p className="text-xs text-stone-500">سنوافيك هنا بجديد العطور والعروض فور توفرها.</p>
             </div>
           )}
 
           {activeTab === 'address' && (
-            <div className="p-4 rounded-2xl bg-slate-800/40 border border-slate-700/50 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-amber-400" />
-                <div>
-                  <p className="text-xs font-bold text-slate-200">العنوان الرئيسي</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">المملكة العربية السعودية</p>
-                </div>
+            <div className="p-4 rounded-2xl bg-white border border-stone-200/70 space-y-2">
+              <div className="flex items-center gap-2 text-stone-900 font-bold text-sm">
+                <MapPin className="w-4 h-4 text-amber-700" />
+                <span>فرع متجر القيضي</span>
               </div>
-              <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg">افتراضي</span>
-            </div>
-          )}
-
-          {activeTab === 'settings' && (
-            <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-slate-800/40 border border-slate-700/50 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-slate-200">حالة الحساب</p>
-                  <p className="text-[11px] text-emerald-400 mt-0.5 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" /> حساب نشط وموثق
-                  </p>
-                </div>
-              </div>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                مأرب، المجمع، شارع صنعاء بجوار النقل الجماعي
+              </p>
+              <p className="text-xs text-stone-500">رقم التواصل: 779392061</p>
             </div>
           )}
         </div>
 
-        {/* الفوتر وزر تسجيل الخروج */}
-        <div className="p-4 border-t border-slate-800 bg-slate-950/40 flex items-center justify-between">
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition"
-          >
-            <LogOut className="w-4 h-4" />
-            تسجيل الخروج
-          </button>
-        </div>
+        {/* الفوتر السفلي */}
+        <div className="px-5 py-3.5 bg-white/80 border-t border-stone-200/70 flex items-center justify-between">
+          <span className="text-[11px] text-stone-500 font-medium">متجر القيضي</span>
 
+          {user ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>تسجيل الخروج</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSupportClick}
+              className="text-xs font-bold text-amber-800 hover:underline"
+            >
+              تواصل معنا
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
