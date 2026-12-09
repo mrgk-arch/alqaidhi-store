@@ -8,15 +8,13 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
   const [fade, setFade] = useState(false);
 
   useEffect(() => {
-    // التلاشي السلس بعد عرض الحركة الفاخرة
-   // الجديد (أسرع وأكثر سلاسة)
-const timer = setTimeout(() => {
-  setFade(true);
-}, 1200); // تبدأ بالتلاشي بعد 1.2 ثانية
+    const timer = setTimeout(() => {
+      setFade(true);
+    }, 1200);
 
-const finishTimer = setTimeout(() => {
-  if (onFinish) onFinish();
-}, 1700); // تختفي تماماً وتفتح المتجر بعد 1.7 ثانية
+    const finishTimer = setTimeout(() => {
+      if (onFinish) onFinish();
+    }, 1700);
 
     return () => {
       clearTimeout(timer);
@@ -26,41 +24,47 @@ const finishTimer = setTimeout(() => {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#070A0F] transition-opacity duration-700 ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0B0D12] transition-opacity duration-700 px-6 text-center ${
         fade ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* خلفية التوهج الذهبي الفاخر */}
-      <div className="absolute w-80 h-80 rounded-full bg-amber-500/15 blur-[90px] animate-pulse pointer-events-none" />
+      {/* توهج ذهبي هادئ ومحدود في الخلفية */}
+      <div className="absolute w-72 h-72 rounded-full bg-amber-500/10 blur-[85px] pointer-events-none" />
 
-      {/* حاوية الشعار مع حركة الظهور والتكبير السلس */}
-      <div className="relative flex flex-col items-center justify-center animate-splash-scale px-4 text-center">
-        
-        {/* إطار الشعار الدائري الفاخر */}
-        <div className="relative p-3 rounded-full bg-gradient-to-b from-amber-400/20 via-amber-500/5 to-transparent border border-amber-500/30 shadow-[0_0_60px_rgba(217,119,6,0.3)] backdrop-blur-sm">
+      {/* المحتوى الرئيسي */}
+      <div className="relative flex flex-col items-center justify-center max-w-xs w-full">
+        {/* إطار الشعار الدائري الراقي */}
+        <div className="relative p-3 rounded-full bg-amber-500/10 border border-amber-400/25 shadow-[0_10px_30px_rgba(0,0,0,0.45)] mb-5">
           <img
             src="/logo.png"
-            alt="القيضي للعود"
-            className="w-48 h-48 md:w-60 md:h-60 object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)] rounded-full"
+            alt="متجر القيضي"
+            className="w-24 h-24 md:w-28 md:h-28 object-contain rounded-full"
           />
         </div>
 
-        {/* خط ذهبي ديكوري فاخر فاصل */}
-        <div className="flex items-center gap-3 my-6">
-          <div className="w-12 h-[1px] bg-gradient-to-r from-transparent to-amber-400" />
-          <div className="w-2 h-2 rotate-45 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
-          <div className="w-12 h-[1px] bg-gradient-to-l from-transparent to-amber-400" />
-        </div>
-
-        {/* اسم المتجر بخط ذهبي لامع وفخم */}
-        <h1 className="text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent drop-shadow-[0_4px_12px_rgba(217,119,6,0.4)] tracking-wide">
-          الـقـيـضـي لـلـعـود
+        {/* اسم المتجر بخط واضح وهادئ */}
+        <h1 className="text-2xl md:text-3xl font-extrabold tracking-wide text-amber-100">
+          متجر القيضي
         </h1>
 
-        {/* النص باللغة الإنجليزية تحت الاسم العربي */}
-        <p className="text-amber-300/80 text-xs md:text-sm font-medium tracking-[0.25em] mt-2 uppercase">
-          AL-QAYDI FOR OUD
+        {/* سطر تعريفي قصير */}
+        <p className="text-xs md:text-sm text-amber-200/70 mt-1.5 font-medium">
+          عطور، عود، وجمال بأسلوب يليق بك
         </p>
+
+        {/* خط إنجليزي متباعد بهدوء */}
+        <span className="text-[10px] uppercase tracking-[0.28em] text-amber-400/60 mt-2">
+          AL-QAIDHI STORE
+        </span>
+
+        {/* مؤشر تحميل رفيع وهادئ */}
+        <div className="w-28 h-[2px] bg-amber-950/80 rounded-full overflow-hidden mt-7">
+          <div className="h-full w-2/3 bg-gradient-to-r from-amber-500/50 via-amber-300 to-amber-500/50 rounded-full animate-pulse" />
+        </div>
+
+        <span className="text-[11px] text-slate-400 mt-2.5">
+          جاري تجهيز المتجر...
+        </span>
       </div>
     </div>
   );
