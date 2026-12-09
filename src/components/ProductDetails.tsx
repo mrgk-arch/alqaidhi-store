@@ -90,7 +90,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         });
         return;
       } catch {
-        // إذا ألغى المستخدم نافذة المشاركة ننتقل للنسخ الآمن
+        // الانتقال للنسخ الآمن عند إلغاء المشاركة
       }
     }
 
@@ -172,42 +172,82 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         )}
       </div>
 
-      {/* 3. تفاصيل اسم المنتج والسعر والكمية */}
-      <div className="p-5 border-b border-gray-100">
-        <h1 className="text-2xl font-black text-slate-900 mb-3">{product.name}</h1>
+      {/* 3. اسم المنتج -> السعر -> الكمية ومقابلها (- / الرقم / +) -> أزرار الشراء والسلة */}
+      <div className="p-5 border-b border-gray-100 space-y-4">
+        <h1 className="text-xl font-bold text-slate-900">{product.name}</h1>
 
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl font-black text-amber-600">
-              {formatPrice(product.price)}
+        {/* السعر تحت الاسم مباشرة */}
+        <div className="flex items-baseline gap-2.5">
+          <span className="text-2xl font-extrabold tracking-tight tabular-nums text-amber-600">
+            {formatPrice(product.price)}
+          </span>
+          {product.originalPrice && (
+            <span className="text-sm font-medium tabular-nums text-gray-400 line-through">
+              {formatPrice(product.originalPrice)}
             </span>
-            {product.originalPrice && (
-              <span className="text-sm text-gray-400 line-through">
-                {formatPrice(product.originalPrice)}
-              </span>
-            )}
-          </div>
+          )}
+        </div>
 
-          {/* عدّاد الكمية */}
-          <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-slate-50">
+        {/* سطر الكمية ومقابلها (- / العدد / +) تحت السعر مباشرة */}
+        <div className="flex items-center justify-between py-1">
+          <span className="text-sm font-bold text-slate-700">الكمية</span>
+
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={decreaseQty}
-              className="px-3 py-1.5 font-bold text-slate-700 hover:bg-gray-200 transition-colors"
+              className="w-9 h-9 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 active:scale-95 flex items-center justify-center font-bold text-slate-700 transition-all"
               aria-label="تقليل الكمية"
             >
               -
             </button>
-            <span className="px-3.5 py-1.5 font-black text-sm text-slate-900">{quantity}</span>
+
+            <span className="min-w-[24px] text-center font-extrabold text-base tabular-nums text-slate-900">
+              {quantity}
+            </span>
+
             <button
               type="button"
               onClick={increaseQty}
-              className="px-3 py-1.5 font-bold text-slate-700 hover:bg-gray-200 transition-colors"
+              className="w-9 h-9 rounded-lg border border-gray-200 bg-slate-50 hover:bg-gray-200 active:scale-95 flex items-center justify-center font-bold text-slate-700 transition-all"
               aria-label="زيادة الكمية"
             >
               +
             </button>
           </div>
+        </div>
+
+        {/* زرا اشترِ الآن وأضف للسلة تحت الكمية مباشرة */}
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <button
+            type="button"
+            onClick={handleBuyNowClick}
+            className="flex items-center justify-center py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-slate-950 font-black text-sm transition-all"
+          >
+            اشترِ الآن
+          </button>
+
+          <button
+            type="button"
+            onClick={handleAddClick}
+            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 active:scale-[0.98] text-slate-800 font-bold text-sm transition-all"
+          >
+            <svg
+              className="w-4 h-4 shrink-0 text-slate-700"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span>أضف للسلة</span>
+          </button>
         </div>
       </div>
 
@@ -302,11 +342,11 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         ))}
       </div>
 
-      {/* 6. الشريط السفلي الثابت لشراء المنتج */}
+      {/* 6. الشريط السفلي الثابت للإجمالي والطلب السريع */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3.5 flex items-center justify-between gap-2.5 z-20">
         <div className="min-w-[82px]">
           <span className="block text-xs text-gray-400">الإجمالي</span>
-          <span className="text-lg font-black text-amber-600">
+          <span className="text-lg font-extrabold tabular-nums text-amber-600">
             {formatPrice(totalNumericPrice)}
           </span>
         </div>
