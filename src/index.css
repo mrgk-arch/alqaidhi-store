@@ -230,6 +230,7 @@ html.day-mode [class*="bg-black"] {
   box-shadow: 0 2px 12px rgba(28, 25, 23, 0.04) !important;
 }
 
+/* كروت المنتجات والفيديوهات */
 html.day-mode #products-section > div > div > div,
 html.day-mode #products-section .rounded-2xl,
 html.day-mode #products-section .rounded-xl,
@@ -242,6 +243,7 @@ html.day-mode .snap-start .rounded-xl {
   border-color: #EAE3D5 !important;
 }
 
+/* وضوح النصوص العامة */
 html.day-mode h1,
 html.day-mode h2,
 html.day-mode h3,
@@ -276,12 +278,35 @@ html.day-mode [class*="text-amber-200"] {
   color: #7C530B !important;
 }
 
-/* تنسيق أوضح وأرتب لكتابة البنرات والفيديوهات الفاخرة في الوضع النهاري */
-html.day-mode .snap-start h3,
-html.day-mode .snap-start h4,
-html.day-mode .snap-start p,
-html.day-mode .snap-start span {
-  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.85) !important;
+/* كتابة البنرات بلون أبيض واضح فوق الصور */
+html.day-mode [class*="carousel"] h1,
+html.day-mode [class*="carousel"] h2,
+html.day-mode [class*="carousel"] h3,
+html.day-mode [class*="carousel"] p,
+html.day-mode [class*="carousel"] span:not([class*="bg-"]) {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* خلفية الفوتر (تفاصيل المتجر) وشعارات التواصل الاجتماعي في الأسفل */
+html.day-mode footer {
+  background-color: #F2ECE0 !important;
+  background-image: none !important;
+  color: #1C1917 !important;
+  border-top: 1px solid #E3DAC9 !important;
+}
+
+html.day-mode footer a[class*="rounded-full"],
+html.day-mode footer button[class*="rounded-full"],
+html.day-mode footer div[class*="rounded-full"] {
+  background-color: #FFFFFF !important;
+  color: #1C1917 !important;
+  border: 1px solid #E3DAC9 !important;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.06) !important;
+}
+
+html.day-mode footer svg {
+  color: #1C1917 !important;
 }
 
 html.day-mode button[class*="bg-amber-"],
