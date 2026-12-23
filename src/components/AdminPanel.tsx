@@ -3,7 +3,7 @@ import { X, Plus, Edit2, Trash2, Save, Loader2, Package, Video as VideoIcon, Set
 import { Product, Video, StoreSettings, Banner } from '../types';
 import MediaUploader from './MediaUploader';
 import { supabase } from '../supabaseClient';
-
+import { analyzeProductImages } from "./aiProductAutofill";
 interface AdminPanelProps {
   open: boolean;
   onClose: () => void;
@@ -264,7 +264,49 @@ if (settings) {
       if (data) setBanners(data);
     });
   }, [settings]);
+const [aiLoading, setAiLoading] = useState(false);
 
+const handleAiAutofill = async () => {
+  const formAny = form as any;
+  const rawImages: string[] = [
+    formAny?.image_url,
+    formAny?.secondary_image_url,
+    ...(Array.isArray(formAny?.images) ? formAny.images : []),
+  ].filter((img) => typeof img === "string" && img.startsWith("data:image"));
+
+  const imagesBase64 = Array.from(new Set(rawImages)).slice(0, 2);
+
+  if (imagesBase64.length === 0) {
+    alert("ارفع صورة أو صورتين للمنتج من الجهاز أولاً ثم اضغط تعبئة تلقائية.");
+    return;
+  }
+
+  try {
+    setAiLoading(true);
+    const selectedBrand =
+      (brands as any[])?.find((b) => String(b.id) === String(formAny?.brand_id))?.name ||
+      String(formAny?.brand_id || "");
+
+    const data = await analyzeProductImages({
+      imagesBase64,
+      category: String(formAny?.category || ""),
+      brand: selectedBrand,
+    });
+
+    setForm((prev: any) => ({
+      ...prev,
+      name: data.name || prev.name,
+      description: data.description || prev.description,
+      origin_info: data.origin ?? prev.origin_info,
+      extra_info_label: prev.extra_info_label || "معلومات المنتج",
+      extra_info_content: data.details ?? prev.extra_info_content,
+    }));
+  } catch {
+    alert("تعذر تحليل الصورة حالياً، تأكد من حفظ الملفات ورفعها لـ Vercel.");
+  } finally {
+    setAiLoading(false);
+  }
+};
   const resetForm = () => {
     setForm({
       name: '',
@@ -1143,7 +1185,14 @@ return (
             ) : (
               <div className="space-y-3 animate-fade-in">
                 <h3 className="font-bold text-gold-200">{editingProduct ? 'تعديل المنتج' : 'منتج جديد'}</h3>
-
+<button
+  type="button"
+  onClick={handleAiAutofill}
+  disabled={aiLoading}
+  className="w-full py-2.5 px-4 rounded-xl bg-gold-500/20 border border-gold-400/40 text-gold-200 text-sm font-medium hover:bg-gold-500/30 disabled:opacity-50"
+>
+  {aiLoading ? "جاري تحليل الصور..." : "✨ تعبئة تلقائية من الصور (الاسم، الوصف، الصناعة، المعلومات)"}
+</button>
                 <div>
                   <label className="text-sm text-ink-200 mb-1 block">اسم المنتج</label>
                   <input
