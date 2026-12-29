@@ -14,13 +14,13 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "يرجى إرفاق صورة واحدة على الأقل" });
     }
 
-    const imageParts = imagesBase64.slice(0, 2).map((dataUrl) => {
-      const match = /^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/.exec(dataUrl);
-      if (match) {
-        return { inlineData: { mimeType: match[1], data: match[2] } };
-      }
-      return { inlineData: { mimeType: "image/jpeg", data: dataUrl } };
-    });
+ const imageParts = imagesBase64.slice(0, 2).map((dataUrl) => {
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
+  if (match) {
+    return { inline_data: { mime_type: match[1], data: match[2] } };
+  }
+  return { inline_data: { mime_type: "image/jpeg", data: dataUrl } };
+});
 
     const prompt = `أنت مساعد خبير لمتجر القيضي (عطور، بخور، عود، تجميل، عناية بالشعر والبشرة، حقائب، ملابس نوم نسائية، وأقمشة حرير).
 القسم المختار: ${category || "غير محدد"}
@@ -46,10 +46,12 @@ export default async function handler(req, res) {
       }
     );
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      return res.status(502).json({ error: "فشل الاتصال بـ Gemini", details: errText });
-    }
+   if (!geminiRes.ok) {
+  const errText = await geminiRes.text();
+  return res.status(502).json({
+    error: `فشل الاتصال بـ Gemini (${geminiRes.status}): ${errText.slice(0, 240)}`,
+  });
+}
 
     const geminiData = await geminiRes.json();
     const rawText =

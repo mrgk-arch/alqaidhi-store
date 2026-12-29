@@ -24,9 +24,10 @@ const response = await fetch("/api/analyze-product", {
       data = { error: text };
     }
 
-    if (!response.ok) {
+   if (!response.ok) {
+      const detail = data?.details ? ` — ${String(data.details).slice(0, 200)}` : "";
       throw new Error(
-        data?.error || data?.message || `HTTP ${response.status}`
+        `${data?.error || data?.message || `HTTP ${response.status}`}${detail}`
       );
     }
 
