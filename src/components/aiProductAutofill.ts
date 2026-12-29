@@ -10,15 +10,25 @@ export async function analyzeProductImages(params: {
   category: string;
   brand: string;
 }): Promise<AiProductAutofillResult> {
-  const response = await fetch("/api/analyze-product", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-  });
+const response = await fetch("/api/analyze-product", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
 
-  if (!response.ok) {
-    throw new Error("تعذر تحليل الصور تلقائياً");
-  }
+    const text = await response.text();
+    let data: any = {};
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { error: text };
+    }
 
-  return response.json();
+    if (!response.ok) {
+      throw new Error(
+        data?.error || data?.message || `HTTP ${response.status}`
+      );
+    }
+
+    return data;
 }
