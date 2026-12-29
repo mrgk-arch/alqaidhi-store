@@ -327,9 +327,10 @@ if (imagesBase64.length === 0) {
       extra_info_label: prev.extra_info_label || "معلومات المنتج",
       extra_info_content: data.details ?? prev.extra_info_content,
     }));
-  } catch {
-    alert("تعذر تحليل الصورة حالياً، تأكد من حفظ الملفات ورفعها لـ Vercel.");
-  } finally {
+ } catch (err: any) {
+    console.error("AI autofill error:", err);
+    const msg = err?.message || String(err);
+    alert(`تعذر تحليل الصورة: ${msg}`);
     setAiLoading(false);
   }
 };
