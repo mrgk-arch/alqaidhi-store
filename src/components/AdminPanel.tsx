@@ -267,19 +267,45 @@ if (settings) {
 const [aiLoading, setAiLoading] = useState(false);
 
 const handleAiAutofill = async () => {
-  const formAny = form as any;
-  const rawImages: string[] = [
-    formAny?.image_url,
-    formAny?.secondary_image_url,
-    ...(Array.isArray(formAny?.images) ? formAny.images : []),
-  ].filter((img) => typeof img === "string" && img.startsWith("data:image"));
+const formAny = form as any;
+const rawImages: string[] = [
+  formAny?.image_url,
+  formAny?.secondary_image_url,
+  ...(Array.isArray(formAny?.images) ? formAny.images : []),
+].filter((img): img is string => typeof img === "string" && img.trim().length > 0);
 
-  const imagesBase64 = Array.from(new Set(rawImages)).slice(0, 2);
+const uniqueImages = Array.from(new Set(rawImages)).slice(0, 2);
 
-  if (imagesBase64.length === 0) {
-    alert("ارفع صورة أو صورتين للمنتج من الجهاز أولاً ثم اضغط تعبئة تلقائية.");
-    return;
+if (uniqueImages.length === 0) {
+  alert("ارفع صورة أو صورتين للمنتج من الجهاز أولاً ثم اضغط تعبئة تلقائية.");
+  return;
+}
+
+const toDataUrl = async (src: string): Promise<string | null> => {
+  if (src.startsWith("data:image/")) return src;
+  try {
+    const res = await fetch(src);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () =>
+        resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
   }
+};
+
+const converted = await Promise.all(uniqueImages.map(toDataUrl));
+const imagesBase64 = converted.filter((x): x is string => Boolean(x));
+
+if (imagesBase64.length === 0) {
+  alert("تعذر قراءة الصور المرفوعة، أعد رفعها ثم جرّب مرة أخرى.");
+  return;
+}
 
   try {
     setAiLoading(true);
